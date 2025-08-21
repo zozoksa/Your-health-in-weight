@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صحتك - متابع حالتك الصحية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2em;
+        }
+
+        .nav-menu {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn.active {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.05);
+        }
+
+        .page {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+            font-size: 1.1em;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .result-card {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.3);
+        }
+
+        .result-card h3 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+        }
+
+        .result-card p {
+            font-size: 1.2em;
+            line-height: 1.6;
+        }
+
+        .bmi-indicator {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .bmi-category {
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .bmi-category.active {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            padding: 10px;
+            transform: scale(1.05);
+        }
+
+        .health-tips {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+            border-right: 5px solid #667eea;
+        }
+
+        .health-tips h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .health-tips ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .health-tips li {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            position: relative;
+            padding-right: 25px;
+        }
+
+        .health-tips li:before {
+            content: "✓";
+            position: absolute;
+            right: 0;
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            transform: translateY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h4 {
+            font-size: 1.4em;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #28a745, #20c997);
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .nav-menu {
+                gap: 10px;
+            }
+            
+            .nav-btn {
+                padding: 10px 15px;
+                font-size: 1em;
+            }
+            
+            .page {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 صحتك</h1>
+            <p>متابع شامل لحالتك الصحية ووزنك المثالي</p>
+        </div>
+
+        <div class="nav-menu">
+            <button class="nav-btn active" onclick="showPage('home')">الرئيسية</button>
+            <button class="nav-btn" onclick="showPage('bmi')">حاسبة كتلة الجسم</button>
+            <button class="nav-btn" onclick="showPage('tracker')">متابعة الوزن</button>
+            <button class="nav-btn" onclick="showPage('tips')">نصائح صحية</button>
+            <button class="nav-btn" onclick="showPage('profile')">ملفي الشخصي</button>
+        </div>
+
+        <!-- الصفحة الرئيسية -->
+        <div id="home" class="page active">
+            <h2 style="text-align: center; color: #667eea; margin-bottom: 30px; font-size: 2.2em;">مرحباً بك في موقع صحتك</h2>
+            
+            <div style="text-align: center; margin-bottom: 40px;">
+                <p style="font-size: 1.3em; line-height: 1.8; color: #666;">
+                    موقعك الشامل لمتابعة حالتك الصحية وحساب الوزن المثالي والحصول على نصائح طبية مفيدة
+                </p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4>📊 حاسبة كتلة الجسم</h4>
+                    <p>BMI</p>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(45deg, #dc3545, #fd7e14);">
+                    <h4>📈 متابعة الوزن</h4>
+                    <p>Track</p>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(45deg, #6f42c1, #e83e8c);">
+                    <h4>💡 نصائح صحية</h4>
+                    <p>Tips</p>
+                </div>
+            </div>
+
+            <div class="health-tips">
+                <h4>🌟 نصائح سريعة لحياة صحية</h4>
+                <ul>
+                    <li>اشرب 8 أكواب من الماء يومياً</li>
+                    <li>تناول 5 حصص من الفواكه والخضروات</li>
+                    <li>مارس الرياضة 30 دقيقة يومياً</li>
+                    <li>احصل على 7-8 ساعات نوم</li>
+                    <li>تجنب التدخين والكحول</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- صفحة حاسبة كتلة الجسم -->
+        <div id="bmi" class="page">
+            <h2 style="text-align: center; color: #667eea; margin-bottom: 30px;">📊 حاسبة كتلة الجسم</h2>
+            
+            <div style="max-width: 500px; margin: 0 auto;">
+                <div class="form-group">
+                    <label for="weight">الوزن (كيلوجرام):</label>
+                    <input type="number" id="weight" placeholder="أدخل وزنك بالكيلوجرام">
+                </div>
+                
+                <div class="form-group">
+                    <label for="height">الطول (سنتيمتر):</label>
+                    <input type="number" id="height" placeholder="أدخل طولك بالسنتيمتر">
+                </div>
+                
+                <button class="btn" onclick="calculateBMI()">احسب كتلة الجسم</button>
+                
+                <div id="bmiResult" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- صفحة متابعة الوزن -->
+        <div id="tracker" class="page">
+            <h2 style="text-align: center; color: #667eea; margin-bottom: 30px;">📈 متابعة الوزن</h2>
+            
+            <div style="max-width: 600px; margin: 0 auto;">
+                <div class="form-group">
+                    <label for="currentWeight">الوزن الحالي (كيلوجرام):</label>
+                    <input type="number" id="currentWeight" placeholder="أدخل وزنك الحالي">
+                </div>
+                
+                <div class="form-group">
+                    <label for="targetWeight">الوزن المستهدف (كيلوجرام):</label>
+                    <input type="number" id="targetWeight" placeholder="أدخل وزنك المستهدف">
+                </div>
+                
+                <button class="btn" onclick="trackWeight()">تتبع التقدم</button>
+                
+                <div id="weightProgress" style="display: none;"></div>
+                
+                <div id="weightHistory" style="margin-top: 30px;">
+                    <h3 style="color: #667eea; margin-bottom: 20px;">📋 سجل الوزن</h3>
+                    <div id="historyList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- صفحة النصائح الصحية -->
+        <div id="tips" class="page">
+            <h2 style="text-align: center; color: #667eea; margin-bottom: 30px;">💡 نصائح صحية شاملة</h2>
+            
+            <div class="stats-grid">
+                <div class="health-tips">
+                    <h4>🥗 التغذية السليمة</h4>
+                    <ul>
+                        <li>تناول وجبة إفطار صحية</li>
+                        <li>أكثر من البروتينات النباتية</li>
+                        <li>قلل من السكر المضاف</li>
+                        <li>اختر الحبوب الكاملة</li>
+                    </ul>
+                </div>
+                
+                <div class="health-tips">
+                    <h4>🏃‍♂️ النشاط البدني</h4>
+                    <ul>
+                        <li>ابدأ بالمشي يومياً</li>
+                        <li>جرب تمارين القوة</li>
+                        <li>اصعد الدرج بدلاً من المصعد</li>
+                        <li>مارس اليوجا أو التأمل</li>
+                    </ul>
+                </div>
+                
+                <div class="health-tips">
+                    <h4>😴 النوم الصحي</h4>
+                    <ul>
+                        <li>حافظ على روتين نوم ثابت</li>
+                        <li>تجنب الشاشات قبل النوم</li>
+                        <li>اجعل غرفتك مظلمة وباردة</li>
+                        <li>تجنب الكافيين مساءً</li>
+                    </ul>
+                </div>
+                
+                <div class="health-tips">
+                    <h4>🧠 الصحة النفسية</h4>
+                    <ul>
+                        <li>مارس تمارين التنفس العميق</li>
+                        <li>تواصل مع الأصدقاء والعائلة</li>
+                        <li>خصص وقتاً للهوايات</li>
+                        <li>لا تتردد في طلب المساعدة</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- صفحة الملف الشخصي -->
+        <div id="profile" class="page">
+            <h2 style="text-align: center; color: #667eea; margin-bottom: 30px;">👤 ملفي الشخصي</h2>
+            
+            <div style="max-width: 600px; margin: 0 auto;">
+                <div class="form-group">
+                    <label for="userName">الاسم:</label>
+                    <input type="text" id="userName" placeholder="أدخل اسمك">
+                </div>
+                
+                <div class="form-group">
+                    <label for="userAge">العمر:</label>
+                    <input type="number" id="userAge" placeholder="أدخل عمرك">
+                </div>
+                
+                <div class="form-group">
+                    <label for="userGender">الجنس:</label>
+                    <select id="userGender">
+                        <option value="">اختر الجنس</option>
+                        <option value="male">ذكر</option>
+                        <option value="female">أنثى</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="userHeight">الطول (سنتيمتر):</label>
+                    <input type="number" id="userHeight" placeholder="أدخل طولك">
+                </div>
+                
+                <div class="form-group">
+                    <label for="activityLevel">مستوى النشاط:</label>
+                    <select id="activityLevel">
+                        <option value="">اختر مستوى النشاط</option>
+                        <option value="sedentary">قليل الحركة</option>
+                        <option value="light">نشاط خفيف</option>
+                        <option value="moderate">نشاط متوسط</option>
+                        <option value="active">نشيط جداً</option>
+                    </select>
+                </div>
+                
+                <button class="btn" onclick="saveProfile()">حفظ الملف الشخصي</button>
+                
+                <div id="profileSaved" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // البيانات المحفوظة في الذاكرة
+        let userData = {
+            profile: {},
+            weightHistory: [],
+            bmiHistory: []
+        };
+
+        // تبديل الصفحات
+        function showPage(pageId) {
+            // إخفاء جميع الصفحات
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            
+            // إزالة التفعيل من جميع الأزرار
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            // إظهار الصفحة المحددة
+            document.getElementById(pageId).classList.add('active');
+            
+            // تفعيل الزر المحدد
+            event.target.classList.add('active');
+        }
+
+        // حساب كتلة الجسم
+        function calculateBMI() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value) / 100; // تحويل إلى متر
+            
+            if (!weight || !height) {
+                alert('يرجى إدخال الوزن والطول');
+                return;
+            }
+            
+            const bmi = (weight / (height * height)).toFixed(1);
+            let category = '';
+            let advice = '';
+            let color = '';
+            
+            if (bmi < 18.5) {
+                category = 'نقص في الوزن';
+                advice = 'ينصح بزيادة الوزن من خلال نظام غذائي صحي ومتوازن';
+                color = '#3498db';
+            } else if (bmi < 25) {
+                category = 'وزن طبيعي';
+                advice = 'مبروك! وزنك في المعدل الطبيعي، حافظ على نمط حياتك الصحي';
+                color = '#28a745';
+            } else if (bmi < 30) {
+                category = 'زيادة في الوزن';
+                advice = 'ينصح بفقدان الوزن من خلال نظام غذائي صحي وممارسة الرياضة';
+                color = '#ffc107';
+            } else {
+                category = 'سمنة';
+                advice = 'ينصح بمراجعة طبيب مختص ووضع خطة لفقدان الوزن';
+                color = '#dc3545';
+            }
+            
+            // حفظ النتيجة في التاريخ
+            userData.bmiHistory.push({
+                date: new Date().toLocaleDateString('ar'),
+                bmi: bmi,
+                category: category,
+                weight: weight,
+                height: height * 100
+            });
+            
+            const resultHTML = `
+                <div class="result-card" style="background: ${color};">
+                    <h3>نتيجة حساب كتلة الجسم</h3>
+                    <p style="font-size: 2.5em; margin: 20px 0;"><strong>${bmi}</strong></p>
+                    <p><strong>التصنيف:</strong> ${category}</p>
+                    <p style="margin-top: 20px;">${advice}</p>
+                </div>
+                
+                <div class="bmi-indicator">
+                    <div class="bmi-category ${bmi < 18.5 ? 'active' : ''}">
+                        <strong>نقص الوزن</strong><br>
+                        أقل من 18.5
+                    </div>
+                    <div class="bmi-category ${bmi >= 18.5 && bmi < 25 ? 'active' : ''}">
+                        <strong>وزن طبيعي</strong><br>
+                        18.5 - 24.9
+                    </div>
+                    <div class="bmi-category ${bmi >= 25 && bmi < 30 ? 'active' : ''}">
+                        <strong>زيادة الوزن</strong><br>
+                        25 - 29.9
+                    </div>
+                    <div class="bmi-category ${bmi >= 30 ? 'active' : ''}">
+                        <strong>سمنة</strong><br>
+                        30 أو أكثر
+                    </div>
+                </div>
+            `;
+            
+            const resultDiv = document.getElementById('bmiResult');
+            resultDiv.innerHTML = resultHTML;
+            resultDiv.style.display = 'block';
+        }
+
+        // تتبع الوزن
+        function trackWeight() {
+            const currentWeight = parseFloat(document.getElementById('currentWeight').value);
+            const targetWeight = parseFloat(document.getElementById('targetWeight').value);
+            
+            if (!currentWeight || !targetWeight) {
+                alert('يرجى إدخال الوزن الحالي والمستهدف');
+                return;
+            }
+            
+            // حفظ البيانات
+            userData.weightHistory.push({
+                date: new Date().toLocaleDateString('ar'),
+                weight: currentWeight,
+                target: targetWeight
+            });
+            
+            const difference = currentWeight - targetWeight;
+            const isOverweight = difference > 0;
+            const progressPercentage = Math.max(0, Math.min(100, 100 - Math.abs(difference / targetWeight * 100)));
+            
+            let status = '';
+            let color = '';
+            
+            if (Math.abs(difference) <= 2) {
+                status = '🎉 مبروك! أنت قريب جداً من وزنك المستهدف';
+                color = '#28a745';
+            } else if (isOverweight) {
+                status = `📉 تحتاج لفقدان ${difference.toFixed(1)} كيلوجرام للوصول للوزن المستهدف`;
+                color = '#dc3545';
+            } else {
+                status = `📈 تحتاج لزيادة ${Math.abs(difference).toFixed(1)} كيلوجرام للوصول للوزن المستهدف`;
+                color = '#007bff';
+            }
+            
+            const progressHTML = `
+                <div class="result-card" style="background: ${color};">
+                    <h3>متابعة الوزن</h3>
+                    <p style="margin: 20px 0;">${status}</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${progressPercentage}%;"></div>
+                    </div>
+                    <p>نسبة التقدم: ${progressPercentage.toFixed(1)}%</p>
+                </div>
+            `;
+            
+            document.getElementById('weightProgress').innerHTML = progressHTML;
+            document.getElementById('weightProgress').style.display = 'block';
+            
+            // تحديث سجل الوزن
+            updateWeightHistory();
+            
+            // مسح الحقول
+            document.getElementById('currentWeight').value = '';
+            document.getElementById('targetWeight').value = '';
+        }
+
+        // تحديث سجل الوزن
+        function updateWeightHistory() {
+            const historyDiv = document.getElementById('historyList');
+            
+            if (userData.weightHistory.length === 0) {
+                historyDiv.innerHTML = '<p style="color: #666; text-align: center;">لا توجد بيانات محفوظة بعد</p>';
+                return;
+            }
+            
+            let historyHTML = '';
+            userData.weightHistory.slice(-5).reverse().forEach((record, index) => {
+                historyHTML += `
+                    <div class="health-tips" style="margin-bottom: 15px;">
+                        <h4>📅 ${record.date}</h4>
+                        <p><strong>الوزن الحالي:</strong> ${record.weight} كج</p>
+                        <p><strong>الوزن المستهدف:</strong> ${record.target} كج</p>
+                        <p><strong>الفرق:</strong> ${(record.weight - record.target).toFixed(1)} كج</p>
+                    </div>
+                `;
+            });
+            
+            historyDiv.innerHTML = historyHTML;
+        }
+
+        // حفظ الملف الشخصي
+        function saveProfile() {
+            const profile = {
+                name: document.getElementById('userName').value,
+                age: document.getElementById('userAge').value,
+                gender: document.getElementById('userGender').value,
+                height: document.getElementById('userHeight').value,
+                activity: document.getElementById('activityLevel').value
+            };
+            
+            // التحقق من البيانات المطلوبة
+            if (!profile.name || !profile.age || !profile.gender || !profile.height) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            userData.profile = profile;
+            
+            const resultHTML = `
+                <div class="result-card">
+                    <h3>✅ تم حفظ ملفك الشخصي بنجاح</h3>
+                    <div style="text-align: right; margin-top: 20px;">
+                        <p><strong>الاسم:</strong> ${profile.name}</p>
+                        <p><strong>العمر:</strong> ${profile.age} سنة</p>
+                        <p><strong>الجنس:</strong> ${profile.gender === 'male' ? 'ذكر' : 'أنثى'}</p>
+                        <p><strong>الطول:</strong> ${profile.height} سم</p>
+                        <p><strong>مستوى النشاط:</strong> ${getActivityLabel(profile.activity)}</p>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('profileSaved').innerHTML = resultHTML;
+            document.getElementById('profileSaved').style.display = 'block';
+        }
+        
+        function getActivityLabel(activity) {
+            switch(activity) {
+                case 'sedentary': return 'قليل الحركة';
+                case 'light': return 'نشاط خفيف';
+                case 'moderate': return 'نشاط متوسط';
+                case 'active': return 'نشيط جداً';
+                default: return 'غير محدد';
+            }
+        }
+
+        // تحميل البيانات عند بدء تشغيل الموقع
+        window.onload = function() {
+            updateWeightHistory();
+        };
+    </script>
+</body>
+</html>
